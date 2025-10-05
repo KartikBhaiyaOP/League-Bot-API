@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spectors Premier League Season 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0066cc 0%, #00a8e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .groups {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .group-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .group-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .group-btn.active {
+            background: white;
+            color: #0066cc;
+            border-color: white;
+        }
+        
+        .standings-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .standings-table thead {
+            background: linear-gradient(135deg, #0066cc 0%, #00a8e8 100%);
+            color: white;
+        }
+        
+        .standings-table th,
+        .standings-table td {
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .standings-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .standings-table tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+        
+        .standings-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .standings-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .rank {
+            font-weight: 700;
+            color: #0066cc;
+            font-size: 1.1rem;
+        }
+        
+        .team-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .team-link {
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        
+        .team-link:hover {
+            color: #00a8e8;
+            text-decoration: underline;
+        }
+        
+        .group-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #0066cc;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .stats {
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .points {
+            font-weight: 700;
+            color: #48bb78;
+            font-size: 1.1rem;
+        }
+        
+        .no-teams {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+        
+        .no-teams h2 {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+        
+        @media (max-width: 768px) {
+            .standings-table {
+                font-size: 0.9rem;
+            }
+            
+            .standings-table th,
+            .standings-table td {
+                padding: 10px 5px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏏 Spectors Premier League Season 1</h1>
+            <p class="subtitle">Tournament Standings</p>
+        </header>
+        
+        <div class="groups">
+            <a href="/" class="group-btn {{ 'active' if not selected_group else '' }}">All Teams</a>
+            {% for group in groups %}
+            <a href="/group/{{ group }}" class="group-btn {{ 'active' if selected_group == group else '' }}">{{ group }}</a>
+            {% endfor %}
+        </div>
+        
+        <div class="standings-card">
+            {% if teams %}
+            <table class="standings-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>Group</th>
+                        <th class="stats">GP</th>
+                        <th class="stats">W</th>
+                        <th class="stats">L</th>
+                        <th class="stats">Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in teams %}
+                    <tr>
+                        <td class="rank">{{ loop.index }}</td>
+                        <td class="team-name">
+                            <a href="/team/{{ team.shortcode }}" class="team-link">{{ team.fullname }}</a>
+                        </td>
+                        <td><span class="group-badge">{{ team.group_name }}</span></td>
+                        <td class="stats">{{ team.matches_played }}</td>
+                        <td class="stats">{{ team.wins }}</td>
+                        <td class="stats">{{ team.losses }}</td>
+                        <td class="stats points">{{ team.points }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-teams">
+                <h2>📊 No Teams Yet</h2>
+                <p>Teams will appear here once they are registered.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
